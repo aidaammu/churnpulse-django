@@ -1,0 +1,11 @@
+{% if profile and profile.profile_pic %}
+  <span class="avatar {{ size_class|default:'avatar-sm' }}">
+    <img src="{{ profile.profile_pic.url }}" alt="{{ profile.display_name }}" />
+  </span>
+{% elif profile %}
+  <span class="avatar {{ size_class|default:'avatar-sm' }} preset-{{ profile.avatar_preset|default:'pulse-cyan' }}">
+    {{ profile.initials }}
+  </span>
+{% else %}
+  <span class="avatar {{ size_class|default:'avatar-sm' }} preset-slate-core">CP</span>
+{% endif %}

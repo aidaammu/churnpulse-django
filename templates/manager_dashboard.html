@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}Business Manager Workspace — ChurnPulse AI{% endblock %}
+
+{% block content %}
+<div class="topbar">
+  <div>
+    <h1>Business Manager — Retention &amp; Action Center</h1>
+    <p class="subtitle">Prioritize at-risk revenue, dispatch automated offers, and audit campaign outcomes</p>
+  </div>
+  <div class="topbar-actions">
+    <a href="{% url 'api_export_retention_report' %}?threshold=70" class="btn btn-secondary">Export Retention CSV</a>
+    <a href="{% url 'dashboard' %}" class="btn btn-primary">Open What-If Simulator</a>
+  </div>
+</div>
+
+<div class="kpi-grid" style="margin-bottom:20px;">
+  <div class="kpi-card" style="--kpi-accent:#f43f5e">
+    <div class="kpi-label">High-Risk Accounts (&ge; 70%)</div>
+    <div class="kpi-value">{{ kpis.high_risk_count }}</div>
+    <div class="kpi-meta">Immediate intervention recommended</div>
+  </div>
+  <div class="kpi-card" style="--kpi-accent:#f59e0b">
+    <div class="kpi-label">Monthly Revenue at Risk</div>
+    <div class="kpi-value">${{ kpis.monthly_revenue_at_risk|floatformat:0 }}</div>
+    <div class="kpi-meta">Avg charge ${{ kpis.avg_monthly_charge }}/mo</div>
+  </div>
+  <div class="kpi-card" style="--kpi-accent:#38bdf8">
+    <div class="kpi-label">Medium-Risk Watchlist</div>
+    <div class="kpi-value">{{ kpis.medium_risk_count }}</div>
+    <div class="kpi-meta">40%–69% churn probability</div>
+  </div>
+  <div class="kpi-card" style="--kpi-accent:#10b981">
+    <div class="kpi-label">Low-Risk Stable Base</div>
+    <div class="kpi-value">{{ kpis.low_risk_count }}</div>
+    <div class="kpi-meta">&lt; 40% churn probability</div>
+  </div>
+</div>
+
+<div class="grid-two-equal" style="margin-bottom:20px;">
+  <article class="card">
+    <div class="card-header"><div><h2>Contract Risk Segmentation</h2></div></div>
+    <table class="data-table">
+      <thead><tr><th>Contract Type</th><th>Accounts</th><th>Churn Rate</th><th>Risk Level</th></tr></thead>
+      <tbody>
+        {% for c in contract_breakdown %}
+        <tr>
+          <td><strong>{{ c.contract }}</strong></td>
+          <td>{{ c.customers }}</td>
+          <td>{{ c.churn_rate }}%</td>
+          <td><span class="risk-pill {% if c.risk_label == 'High' %}risk-high{% elif c.risk_label == 'Low' %}risk-medium{% else %}risk-low{% endif %}">{{ c.risk_label }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </article>
+
+  <article class="card">
+    <div class="card-header"><div><h2>Logged Retention Campaigns</h2></div></div>
+    {% if campaign_logs %}
+      <table class="data-table">
+        <thead><tr><th>Customer</th><th>Offer Code</th><th>Manager</th><th>Date</th></tr></thead>
+        <tbody>
+          {% for log in campaign_logs %}
+          <tr>
+            <td><strong>{{ log.customer_id }}</strong></td>
+            <td><span class="action-code">{{ log.offer_code }}</span></td>
+            <td>{{ log.created_by.username|default:"—" }}</td>
+            <td class="muted">{{ log.created_at|date:"M d, H:i" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="muted">No retention offers dispatched yet. Click "Dispatch Offer" on any customer below to log outreach.</p>
+    {% endif %}
+  </article>
+</div>
+
+<article class="card">
+  <div class="card-header">
+    <div>
+      <h2>Automated Action Queue (Top High-Risk Accounts)</h2>
+      <p class="card-desc">Dispatch recommended retention offers directly from the Automated Action Engine</p>
+    </div>
+  </div>
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Customer ID</th>
+          <th>Contract</th>
+          <th>Tenure</th>
+          <th>Monthly</th>
+          <th>Risk</th>
+          <th>Recommended Offer</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in high_risk_queue %}
+        <tr>
+          <td><strong>{{ c.customerID }}</strong></td>
+          <td>{{ c.Contract }}</td>
+          <td>{{ c.tenure }} mo</td>
+          <td>${{ c.MonthlyCharges }}</td>
+          <td><span class="risk-pill risk-high">{{ c.churn_percent }}%</span></td>
+          <td>{{ c.primary_action }} <span class="action-code">{{ c.offer_code }}</span></td>
+          <td>
+            <form method="post" style="display:inline;">
+              {% csrf_token %}
+              <input type="hidden" name="customer_id" value="{{ c.customerID }}" />
+              <input type="hidden" name="offer_code" value="{{ c.offer_code }}" />
+              <input type="hidden" name="action_title" value="{{ c.primary_action }}" />
+              <input type="hidden" name="churn_probability" value="{{ c.churn_percent }}" />
+              <button type="submit" class="btn btn-primary btn-xs">Dispatch Offer</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</article>
+{% endblock %}

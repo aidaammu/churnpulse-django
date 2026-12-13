@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}Admin Workspace — ChurnPulse AI{% endblock %}
+
+{% block content %}
+<div class="topbar">
+  <div>
+    <h1>Admin Governance &amp; Role Management</h1>
+    <p class="subtitle">Manage Admin, Business Manager, and Data Analyst accounts and control Random Forest retraining</p>
+  </div>
+  <div class="topbar-actions">
+    <a href="{% url 'home' %}" class="btn btn-secondary">Home Hub</a>
+    <a href="{% url 'dashboard' %}" class="btn btn-primary">Open Full ML Dashboard</a>
+  </div>
+</div>
+
+<div class="kpi-grid" style="margin-bottom:20px;">
+  <div class="kpi-card" style="--kpi-accent:#a855f7">
+    <div class="kpi-label">Admins</div>
+    <div class="kpi-value">{{ role_counts.admin }}</div>
+    <div class="kpi-meta">Full system &amp; model governance</div>
+  </div>
+  <div class="kpi-card" style="--kpi-accent:#f59e0b">
+    <div class="kpi-label">Business Managers</div>
+    <div class="kpi-value">{{ role_counts.business_manager }}</div>
+    <div class="kpi-meta">Retention offers &amp; ROI tracking</div>
+  </div>
+  <div class="kpi-card" style="--kpi-accent:#38bdf8">
+    <div class="kpi-label">Data Analysts</div>
+    <div class="kpi-value">{{ role_counts.data_analyst }}</div>
+    <div class="kpi-meta">Pipeline diagnostics &amp; batch scoring</div>
+  </div>
+  <div class="kpi-card" style="--kpi-accent:#10b981">
+    <div class="kpi-label">Model Accuracy</div>
+    <div class="kpi-value">{{ overview.model_metrics.accuracy }}%</div>
+    <div class="kpi-meta">{{ overview.kpis.total_customers }} Telco records active</div>
+  </div>
+</div>
+
+<article class="card" style="margin-bottom:20px;">
+  <div class="card-header">
+    <div>
+      <h2>User Directory &amp; Role Assignments</h2>
+      <p class="card-desc">Assign roles (Admin, Business Manager, Data Analyst) or toggle account status</p>
+    </div>
+  </div>
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>User</th>
+          <th>Email</th>
+          <th>Current Role</th>
+          <th>Status</th>
+          <th>Change Role</th>
+          <th>Account Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in profiles %}
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:10px;">
+              {% include "partials/avatar.html" with profile=p size_class="avatar-sm" %}
+              <div>
+                <strong>{{ p.display_name }}</strong><br>
+                <span class="muted">@{{ p.user.username }}</span>
+              </div>
+            </div>
+          </td>
+          <td>{{ p.user.email|default:"—" }}</td>
+          <td><span class="role-badge {{ p.role_badge_class }}">{{ p.get_role_display }}</span></td>
+          <td>
+            {% if p.user.is_active %}
+              <span class="risk-pill risk-low">Active</span>
+            {% else %}
+              <span class="risk-pill risk-high">Disabled</span>
+            {% endif %}
+          </td>
+          <td>
+            <form method="post" style="display:flex;gap:6px;align-items:center;">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="update_role" />
+              <input type="hidden" name="user_id" value="{{ p.user.id }}" />
+              <select name="role">
+                {% for val, label in role_choices %}
+                  <option value="{{ val }}" {% if p.role == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+              <button type="submit" class="btn btn-secondary btn-xs">Apply</button>
+            </form>
+          </td>
+          <td>
+            {% if p.user != request.user %}
+              <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="toggle_active" />
+                <input type="hidden" name="user_id" value="{{ p.user.id }}" />
+                <button type="submit" class="btn btn-secondary btn-xs">
+                  {% if p.user.is_active %}Deactivate{% else %}Activate{% endif %}
+                </button>
+              </form>
+            {% else %}
+              <span class="muted">Current session</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</article>
+
+<article class="card">
+  <div class="card-header">
+    <div>
+      <h2>Model Governance &amp; Pipeline Retraining</h2>
+      <p class="card-desc">Trigger immediate Random Forest retraining or GridSearchCV optimization via REST API</p>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-secondary btn-sm" id="admin-retrain-btn">Retrain Baseline RF</button>
+      <button class="btn btn-primary btn-sm" id="admin-grid-btn">Run GridSearchCV</button>
+    </div>
+  </div>
+  <p class="muted" id="admin-retrain-status">
+    Active hyperparameters: n_estimators={{ overview.model_metrics.hyperparameters.n_estimators }},
+    max_depth={{ overview.model_metrics.hyperparameters.max_depth }},
+    test accuracy={{ overview.model_metrics.accuracy }}%.
+  </p>
+</article>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  async function runAdminRetrain(useGrid) {
+    const status = document.getElementById("admin-retrain-status");
+    status.textContent = useGrid ? "Running GridSearchCV hyperparameter tuning..." : "Retraining Random Forest model...";
+    const res = await fetch("/api/retrain", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ use_grid_search: useGrid }),
+    });
+    const data = await res.json();
+    status.textContent = `Complete! Accuracy: ${data.metrics.accuracy}% · ROC-AUC: ${data.metrics.roc_auc}%`;
+  }
+  document.getElementById("admin-retrain-btn").addEventListener("click", () => runAdminRetrain(false));
+  document.getElementById("admin-grid-btn").addEventListener("click", () => runAdminRetrain(true));
+</script>
+{% endblock %}

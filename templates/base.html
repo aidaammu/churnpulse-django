@@ -1,0 +1,78 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}ChurnPulse AI — Customer Attrition Intelligence{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'styles.css' %}" />
+  <link rel="stylesheet" href="{% static 'portal.css' %}" />
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <header class="portal-nav">
+    <div class="portal-nav-inner">
+      <a href="{% url 'landing' %}" class="brand" style="text-decoration:none;color:inherit;">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="22" height="22" fill="none">
+            <path d="M3 16h4.5l3-8 4.5 13 3.5-8 2 3H25" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">ChurnPulse <span class="brand-ai">AI</span></div>
+          <div class="brand-sub">Attrition Intelligence</div>
+        </div>
+      </a>
+
+      <nav class="portal-links" aria-label="Portal Navigation">
+        <a href="{% url 'landing' %}" class="portal-link {% if request.resolver_match.url_name == 'landing' %}active{% endif %}">Landing</a>
+        {% if request.user.is_authenticated %}
+          <a href="{% url 'home' %}" class="portal-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">Home</a>
+          <a href="{% url 'dashboard' %}" class="portal-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">ML Dashboard</a>
+          {% if user_profile.role == 'admin' %}
+            <a href="{% url 'admin_dashboard' %}" class="portal-link {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}">Admin</a>
+          {% endif %}
+          {% if user_profile.role == 'business_manager' or user_profile.role == 'admin' %}
+            <a href="{% url 'manager_dashboard' %}" class="portal-link {% if request.resolver_match.url_name == 'manager_dashboard' %}active{% endif %}">Business Manager</a>
+          {% endif %}
+          {% if user_profile.role == 'data_analyst' or user_profile.role == 'admin' %}
+            <a href="{% url 'analyst_dashboard' %}" class="portal-link {% if request.resolver_match.url_name == 'analyst_dashboard' %}active{% endif %}">Data Analyst</a>
+          {% endif %}
+          <a href="{% url 'profile' %}" class="portal-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">Profile</a>
+          <a href="{% url 'edit_profile' %}" class="portal-link {% if request.resolver_match.url_name == 'edit_profile' %}active{% endif %}">Edit Profile</a>
+          <a href="{% url 'change_password' %}" class="portal-link {% if request.resolver_match.url_name == 'change_password' %}active{% endif %}">Change Password</a>
+        {% endif %}
+      </nav>
+
+      <div class="portal-user-box">
+        {% if request.user.is_authenticated %}
+          <a href="{% url 'profile' %}" style="display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit;">
+            {% include "partials/avatar.html" with profile=user_profile size_class="avatar-sm" %}
+            <span style="font-size:13px;font-weight:600;">{{ user_profile.display_name }}</span>
+            <span class="role-badge {{ user_profile.role_badge_class }}">{{ user_profile.get_role_display }}</span>
+          </a>
+          <a href="{% url 'logout' %}" class="btn btn-secondary btn-sm">Logout</a>
+        {% else %}
+          <a href="{% url 'login' %}" class="btn btn-secondary btn-sm">Login</a>
+          <a href="{% url 'register' %}" class="btn btn-primary btn-sm">Register</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  {% block full_bleed %}
+  <main class="portal-container">
+    {% if messages %}
+      <div class="flash-stack">
+        {% for message in messages %}
+          <div class="flash flash-{{ message.tags|default:'info' }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  {% endblock %}
+
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

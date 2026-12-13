@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Data Analyst Workspace — ChurnPulse AI{% endblock %}
+
+{% block content %}
+<div class="topbar">
+  <div>
+    <h1>Data Analyst — ML Pipeline &amp; Diagnostics</h1>
+    <p class="subtitle">Inspect data cleaning, median imputation, 16-feature LabelEncoding, StandardScaler, and Confusion Matrix</p>
+  </div>
+  <div class="topbar-actions">
+    <a href="{% url 'api_batch_sample' %}" class="btn btn-secondary">Download Sample CSV</a>
+    <a href="{% url 'dashboard' %}" class="btn btn-primary">Open Interactive ML Lab</a>
+  </div>
+</div>
+
+<div class="kpi-grid" style="margin-bottom:20px;">
+  <div class="kpi-card" style="--kpi-accent:#10b981">
+    <div class="kpi-label">Test Accuracy</div>
+    <div class="kpi-value">{{ model_metrics.accuracy }}%</div>
+    <div class="kpi-meta">{{ model_metrics.test_samples }} holdout / {{ model_metrics.train_samples }} train</div>
+  </div>
+  <div class="kpi-card" style="--kpi-accent:#38bdf8">
+    <div class="kpi-label">ROC-AUC</div>
+    <div class="kpi-value">{{ model_metrics.roc_auc }}%</div>
+    <div class="kpi-meta">Precision {{ model_metrics.precision }}% · Recall {{ model_metrics.recall }}%</div>
+  </div>
+  <div class="kpi-card" style="--kpi-accent:#f59e0b">
+    <div class="kpi-label">Coerced TotalCharges</div>
+    <div class="kpi-value">{{ cleaning_stats.coerced_total_charges_missing }}</div>
+    <div class="kpi-meta">Imputed at median ${{ cleaning_stats.median_total_charges_imputed }}</div>
+  </div>
+  <div class="kpi-card" style="--kpi-accent:#a855f7">
+    <div class="kpi-label">Encoded Dimensions</div>
+    <div class="kpi-value">{{ encoding_catalog|length }}</div>
+    <div class="kpi-meta">Scikit-learn LabelEncoder + StandardScaler</div>
+  </div>
+</div>
+
+<div class="grid-two-equal" style="margin-bottom:20px;">
+  <article class="card">
+    <div class="card-header"><div><h2>Confusion Matrix (80/20 Split)</h2></div></div>
+    <div class="cm-grid">
+      <div></div>
+      <div class="cm-head">Pred: Retain</div>
+      <div class="cm-head">Pred: Churn</div>
+      <div class="cm-side">Actual:<br>Retain</div>
+      <div class="cm-cell good"><strong>{{ model_metrics.confusion_matrix.tn }}</strong><span>True Negative</span></div>
+      <div class="cm-cell warn"><strong>{{ model_metrics.confusion_matrix.fp }}</strong><span>False Positive</span></div>
+      <div class="cm-side">Actual:<br>Churn</div>
+      <div class="cm-cell warn"><strong>{{ model_metrics.confusion_matrix.fn }}</strong><span>False Negative</span></div>
+      <div class="cm-cell good"><strong>{{ model_metrics.confusion_matrix.tp }}</strong><span>True Positive</span></div>
+    </div>
+  </article>
+
+  <article class="card">
+    <div class="card-header"><div><h2>StandardScaler Numerical Statistics</h2></div></div>
+    <table class="data-table">
+      <thead><tr><th>Feature</th><th>Mean</th><th>Std Dev</th><th>Median Imputer</th></tr></thead>
+      <tbody>
+        {% for s in scaler_summary %}
+        <tr>
+          <td><strong>{{ s.label }}</strong></td>
+          <td>{{ s.mean }}</td>
+          <td>{{ s.std }}</td>
+          <td>{{ s.median }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </article>
+</div>
+
+<div class="grid-two-equal">
+  <article class="card">
+    <div class="card-header"><div><h2>Top Global Feature Importances</h2></div></div>
+    <table class="data-table">
+      <thead><tr><th>Feature</th><th>Importance</th></tr></thead>
+      <tbody>
+        {% for f in feature_importances|slice:":10" %}
+        <tr>
+          <td><strong>{{ f.label }}</strong></td>
+          <td>{{ f.importance }}%</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </article>
+
+  <article class="card">
+    <div class="card-header"><div><h2>16 Categorical LabelEncoders</h2></div></div>
+    <div class="encoding-grid">
+      {% for col, classes in encoding_catalog.items %}
+      <div class="enc-card">
+        <strong>{{ col }}</strong>
+        <div class="enc-tags">
+          {% for cls in classes %}
+            <span class="enc-tag">{{ forloop.counter0 }}: {{ cls }}</span>
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </article>
+</div>
+{% endblock %}

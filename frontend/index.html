@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChurnPulse AI — Customer Attrition Intelligence</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="24" height="24" fill="none">
+            <path d="M3 16h4.5l3-8 4.5 13 3.5-8 2 3H25" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">ChurnPulse <span class="brand-ai">AI</span></div>
+          <div class="brand-sub">Attrition Intelligence</div>
+        </div>
+      </div>
+
+      <nav class="nav-menu" aria-label="Primary Navigation">
+        <button class="nav-item active" data-view="overview">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          <span>Executive Overview</span>
+        </button>
+        <button class="nav-item" data-view="customers">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Customer Inspector</span>
+        </button>
+        <button class="nav-item" data-view="simulator">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
+          <span>What-If Simulator</span>
+        </button>
+        <button class="nav-item" data-view="pipeline">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Model &amp; Pipeline</span>
+        </button>
+        <button class="nav-item" data-view="batch">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span>Batch Scoring &amp; API</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="threshold-card">
+          <div class="threshold-header">
+            <span>Action Threshold</span>
+            <strong id="global-threshold-label">70%</strong>
+          </div>
+          <input type="range" id="global-threshold-slider" min="45" max="90" step="5" value="70" />
+          <p class="threshold-hint">Triggers Automated Retention Engine when risk &ge; threshold.</p>
+        </div>
+
+        <div class="engine-status" id="engine-status">
+          <span class="status-dot"></span>
+          <span>Random Forest Active</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h1 id="page-title">Executive Overview</h1>
+          <p id="page-subtitle" class="subtitle">Real-time Telco Customer Churn intelligence powered by Random Forest Classification</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-secondary" id="export-report-btn">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export Retention CSV
+          </button>
+          <button class="btn btn-primary" id="quick-sim-btn">
+            Launch What-If Lab
+          </button>
+        </div>
+      </header>
+
+      <!-- VIEW 1: EXECUTIVE OVERVIEW -->
+      <section class="view active" id="view-overview">
+        <div class="kpi-grid" id="kpi-grid"></div>
+
+        <div class="grid-two-wide">
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2>Churn Risk by Contract Type</h2>
+                <p class="card-desc">Comparison of historical attrition &amp; model risk across contract commitments</p>
+              </div>
+              <span class="badge badge-neutral">Telco Segmentation</span>
+            </div>
+            <div id="contract-risk-chart" class="chart-box"></div>
+            <div id="contract-risk-table" class="mini-table-wrap"></div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2>Churn Probability Distribution</h2>
+                <p class="card-desc">Customer count across 10% risk deciles relative to action threshold</p>
+              </div>
+              <span class="badge badge-info" id="dist-threshold-badge">Threshold: 70%</span>
+            </div>
+            <div id="risk-histogram-chart" class="chart-box"></div>
+          </article>
+        </div>
+
+        <div class="grid-two-equal">
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2>Top Global Churn Drivers</h2>
+                <p class="card-desc">Random Forest Gini feature importance across 19 customer dimensions</p>
+              </div>
+            </div>
+            <div id="overview-feature-importance"></div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2>High-Risk Intervention Queue</h2>
+                <p class="card-desc">Top accounts exceeding action threshold with automated offers</p>
+              </div>
+              <button class="link-btn" id="view-all-high-risk">View All &rarr;</button>
+            </div>
+            <div id="overview-watchlist"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- VIEW 2: CUSTOMER RISK EXPLORER & FEATURE IMPACT INSPECTOR -->
+      <section class="view" id="view-customers">
+        <div class="explorer-layout">
+          <div class="card explorer-table-card">
+            <div class="filter-bar">
+              <div class="search-wrap">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="customer-search" placeholder="Search Customer ID, internet, payment..." />
+              </div>
+              <select id="filter-risk">
+                <option value="all">All Risk Tiers</option>
+                <option value="high">High Risk (&ge; Threshold)</option>
+                <option value="medium">Medium Risk (40–69%)</option>
+                <option value="low">Low Risk (&lt; 40%)</option>
+              </select>
+              <select id="filter-contract">
+                <option value="all">All Contracts</option>
+                <option value="Month-to-month">Month-to-month</option>
+                <option value="One year">One year</option>
+                <option value="Two year">Two year</option>
+              </select>
+              <select id="filter-sort">
+                <option value="churn_desc">Highest Risk First</option>
+                <option value="churn_asc">Lowest Risk First</option>
+                <option value="charges_desc">Highest Monthly Charge</option>
+                <option value="tenure_asc">Shortest Tenure</option>
+              </select>
+            </div>
+
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Customer ID</th>
+                    <th>Contract</th>
+                    <th>Tenure</th>
+                    <th>Monthly</th>
+                    <th>Churn Risk</th>
+                    <th>Automated Action</th>
+                  </tr>
+                </thead>
+                <tbody id="customers-tbody"></tbody>
+              </table>
+            </div>
+
+            <div class="pagination-bar">
+              <span id="pagination-info" class="muted">Showing 0 customers</span>
+              <div class="pagination-btns">
+                <button class="btn btn-secondary btn-sm" id="prev-page">Previous</button>
+                <button class="btn btn-secondary btn-sm" id="next-page">Next</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Feature Impact Inspector & Action Engine Panel -->
+          <aside class="card inspector-panel" id="inspector-panel">
+            <div class="inspector-empty">Select a customer to inspect churn drivers and automated retention actions.</div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- VIEW 3: DYNAMIC WHAT-IF SIMULATOR -->
+      <section class="view" id="view-simulator">
+        <div class="simulator-grid">
+          <div class="card sim-controls-card">
+            <div class="card-header">
+              <div>
+                <h2>Scenario Controls</h2>
+                <p class="card-desc">Modify customer terms &amp; services to simulate real-time churn mitigation</p>
+              </div>
+              <button class="btn btn-secondary btn-sm" id="sim-reset-btn">Reset to Baseline</button>
+            </div>
+
+            <div class="sim-customer-loader">
+              <label for="sim-customer-select">Baseline Customer Profile</label>
+              <div class="sim-loader-row">
+                <input type="text" id="sim-customer-id-input" placeholder="Enter Customer ID (e.g. from Explorer)" />
+                <button class="btn btn-secondary btn-sm" id="sim-load-id-btn">Load ID</button>
+                <button class="btn btn-secondary btn-sm" id="sim-load-highrisk-btn">Random High-Risk</button>
+              </div>
+            </div>
+
+            <form id="sim-form" class="sim-form">
+              <div class="form-row-2">
+                <div class="field">
+                  <label for="sim-contract">Contract Type</label>
+                  <select id="sim-contract" name="Contract">
+                    <option value="Month-to-month">Month-to-month</option>
+                    <option value="One year">One year</option>
+                    <option value="Two year">Two year</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="sim-internet">Internet Service</label>
+                  <select id="sim-internet" name="InternetService">
+                    <option value="Fiber optic">Fiber optic</option>
+                    <option value="DSL">DSL</option>
+                    <option value="No">No</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field">
+                <div class="slider-label">
+                  <label for="sim-monthly">Monthly Charges</label>
+                  <strong id="sim-monthly-val">$85.00</strong>
+                </div>
+                <input type="range" id="sim-monthly" name="MonthlyCharges" min="18" max="120" step="0.5" value="85" />
+              </div>
+
+              <div class="field">
+                <div class="slider-label">
+                  <label for="sim-tenure">Tenure (Months)</label>
+                  <strong id="sim-tenure-val">6 mo</strong>
+                </div>
+                <input type="range" id="sim-tenure" name="tenure" min="0" max="72" step="1" value="6" />
+              </div>
+
+              <div class="form-row-2">
+                <div class="field">
+                  <label for="sim-techsupport">Tech Support</label>
+                  <select id="sim-techsupport" name="TechSupport">
+                    <option value="No">No</option>
+                    <option value="Yes">Yes</option>
+                    <option value="No internet service">No internet service</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="sim-security">Online Security</label>
+                  <select id="sim-security" name="OnlineSecurity">
+                    <option value="No">No</option>
+                    <option value="Yes">Yes</option>
+                    <option value="No internet service">No internet service</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="field">
+                  <label for="sim-payment">Payment Method</label>
+                  <select id="sim-payment" name="PaymentMethod">
+                    <option value="Electronic check">Electronic check</option>
+                    <option value="Mailed check">Mailed check</option>
+                    <option value="Bank transfer (automatic)">Bank transfer (automatic)</option>
+                    <option value="Credit card (automatic)">Credit card (automatic)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="sim-paperless">Paperless Billing</label>
+                  <select id="sim-paperless" name="PaperlessBilling">
+                    <option value="Yes">Yes</option>
+                    <option value="No">No</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="quick-presets">
+                <span class="preset-label">One-Click Retention Scenarios:</span>
+                <div class="preset-pills">
+                  <button type="button" class="pill-btn" data-preset="fibre-discount">Apply 10% Fibre Discount</button>
+                  <button type="button" class="pill-btn" data-preset="one-year">Upgrade to 1-Year Contract</button>
+                  <button type="button" class="pill-btn" data-preset="care-bundle">Add Security + Tech Support</button>
+                  <button type="button" class="pill-btn" data-preset="autopay">Switch to Auto-Pay</button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <div class="sim-results-col">
+            <div class="card sim-comparison-card">
+              <div class="card-header">
+                <div>
+                  <h2>Predicted Churn Impact</h2>
+                  <p class="card-desc" id="sim-account-summary">Comparing baseline profile against simulated intervention</p>
+                </div>
+                <div id="sim-delta-badge" class="delta-badge neutral">0.0% Delta</div>
+              </div>
+
+              <div class="dual-gauges">
+                <div class="gauge-box">
+                  <div class="gauge-title">Baseline Risk</div>
+                  <div id="sim-baseline-gauge"></div>
+                </div>
+                <div class="gauge-arrow" aria-hidden="true">&rarr;</div>
+                <div class="gauge-box">
+                  <div class="gauge-title">Simulated Risk</div>
+                  <div id="sim-result-gauge"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid-two-equal">
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h3>Simulated Feature Drivers</h3>
+                    <p class="card-desc">Local factor attribution after scenario edits</p>
+                  </div>
+                </div>
+                <div id="sim-feature-impacts"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h3>Automated Action Engine</h3>
+                    <p class="card-desc">Retention playbook at active threshold</p>
+                  </div>
+                </div>
+                <div id="sim-action-plan"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: MODEL & DATA PIPELINE -->
+      <section class="view" id="view-pipeline">
+        <div class="card pipeline-banner">
+          <div class="pipeline-steps-row">
+            <div class="pipe-step"><span>1</span><strong>Data Ingestion</strong><small>7,043 Telco CSV rows</small></div>
+            <div class="pipe-step"><span>2</span><strong>Cleaning</strong><small>Numeric coercion + Median impute</small></div>
+            <div class="pipe-step"><span>3</span><strong>Encoding &amp; Scale</strong><small>16 LabelEncoders + StandardScaler</small></div>
+            <div class="pipe-step"><span>4</span><strong>Random Forest</strong><small>80/20 Train/Test Split</small></div>
+            <div class="pipe-step"><span>5</span><strong>Evaluation</strong><small>Confusion Matrix &amp; Action Engine</small></div>
+          </div>
+          <div class="retrain-controls">
+            <button class="btn btn-secondary" id="retrain-btn">Retrain Baseline RF</button>
+            <button class="btn btn-primary" id="gridsearch-btn">Run GridSearchCV Tuning</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="pipeline-metrics-grid"></div>
+
+        <div class="grid-two-equal">
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2>Confusion Matrix (20% Holdout)</h2>
+                <p class="card-desc">Actual vs. Predicted outcomes across 1,409 test customers</p>
+              </div>
+            </div>
+            <div id="confusion-matrix-box"></div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2>Automated Cleaning &amp; Scaling Audit</h2>
+                <p class="card-desc">TotalCharges coercion, median imputation, and StandardScaler stats</p>
+              </div>
+            </div>
+            <div id="cleaning-audit-box"></div>
+          </article>
+        </div>
+
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2>Multi-Feature Label Encoding Catalog (16 Dimensions)</h2>
+              <p class="card-desc">Categorical classes mapped by Scikit-learn LabelEncoder prior to model inference</p>
+            </div>
+          </div>
+          <div id="encoding-catalog-grid" class="encoding-grid"></div>
+        </article>
+      </section>
+
+      <!-- VIEW 5: BATCH SCORING & REST API -->
+      <section class="view" id="view-batch">
+        <div class="grid-two-equal">
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2>Batch CSV Scoring Pipeline</h2>
+                <p class="card-desc">Upload customer CSV records for automated cleaning and bulk churn scoring</p>
+              </div>
+              <a class="btn btn-secondary btn-sm" href="/api/batch-sample" download>Download Sample CSV</a>
+            </div>
+
+            <div class="dropzone" id="csv-dropzone">
+              <input type="file" id="csv-file-input" accept=".csv" hidden />
+              <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <p><strong>Drop a Telco CSV file here</strong> or click to browse</p>
+              <span class="muted">Supports raw CSVs with blank TotalCharges or missing numeric fields</span>
+              <div class="dropzone-actions">
+                <button type="button" class="btn btn-secondary btn-sm" id="choose-csv-btn">Choose File</button>
+                <button type="button" class="btn btn-primary btn-sm" id="score-sample-btn">Score 25-Customer Sample</button>
+              </div>
+            </div>
+
+            <div id="batch-summary-box" class="batch-summary hidden"></div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2>REST API Integration Tester</h2>
+                <p class="card-desc">Programmatic endpoints for CRM &amp; external service consumption</p>
+              </div>
+            </div>
+            <div class="api-endpoints-list">
+              <div class="api-row"><code>GET /api/overview</code><span>KPIs, metrics &amp; distributions</span><button class="btn btn-secondary btn-xs" data-api-test="overview">Test</button></div>
+              <div class="api-row"><code>POST /api/predict</code><span>Single-customer JSON scoring</span><button class="btn btn-secondary btn-xs" data-api-test="predict">Test</button></div>
+              <div class="api-row"><code>POST /api/simulate</code><span>What-If probability delta</span><button class="btn btn-secondary btn-xs" data-api-test="simulate">Test</button></div>
+              <div class="api-row"><code>POST /api/batch-score</code><span>Multipart / JSON CSV scoring</span></div>
+            </div>
+            <pre id="api-response-preview" class="code-preview">// Click "Test" on an endpoint to inspect live JSON output</pre>
+          </article>
+        </div>
+
+        <article class="card hidden" id="batch-results-card">
+          <div class="card-header">
+            <div>
+              <h2>Batch Scored Customers</h2>
+              <p class="card-desc">Sorted by highest predicted attrition probability</p>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="download-batch-csv-btn">Download Scored CSV</button>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Customer ID</th>
+                  <th>Contract</th>
+                  <th>Internet</th>
+                  <th>Tenure</th>
+                  <th>Monthly</th>
+                  <th>Churn Risk</th>
+                  <th>Tier</th>
+                  <th>Automated Retention Offer</th>
+                </tr>
+              </thead>
+              <tbody id="batch-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

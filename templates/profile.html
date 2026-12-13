@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}My Profile — ChurnPulse AI{% endblock %}
+
+{% block content %}
+<div class="card profile-header-card" style="margin-bottom:20px;">
+  <div class="profile-identity">
+    {% include "partials/avatar.html" with profile=profile size_class="avatar-lg" %}
+    <div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <h1 style="font-size:22px;">{{ profile.display_name }}</h1>
+        <span class="role-badge {{ profile.role_badge_class }}">{{ profile.get_role_display }}</span>
+      </div>
+      <p class="subtitle">@{{ request.user.username }} · {{ request.user.email|default:"No email set" }}</p>
+      <p class="muted" style="margin-top:4px;">Member since {{ request.user.date_joined|date:"M d, Y" }}</p>
+    </div>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;">
+    <a href="{% url 'edit_profile' %}" class="btn btn-primary">Edit Profile &amp; Photo</a>
+    <a href="{% url 'change_password' %}" class="btn btn-secondary">Change Password</a>
+    <a href="{% url 'home' %}" class="btn btn-secondary">Home Hub</a>
+  </div>
+</div>
+
+<div class="grid-two-equal">
+  <article class="card">
+    <div class="card-header">
+      <div>
+        <h2>Account &amp; Role Information</h2>
+        <p class="card-desc">Personal details and ChurnPulse AI permissions</p>
+      </div>
+    </div>
+    <div class="spec-grid">
+      <div class="spec-item"><span>Full Name</span><strong>{{ profile.display_name }}</strong></div>
+      <div class="spec-item"><span>Assigned Role</span><strong>{{ profile.get_role_display }}</strong></div>
+      <div class="spec-item"><span>Department</span><strong>{{ profile.department|default:"Not specified" }}</strong></div>
+      <div class="spec-item"><span>Phone</span><strong>{{ profile.phone|default:"Not specified" }}</strong></div>
+      <div class="spec-item"><span>Avatar Mode</span><strong>{% if profile.profile_pic %}Custom Uploaded Image{% else %}Preset ({{ profile.get_avatar_preset_display }}){% endif %}</strong></div>
+      <div class="spec-item"><span>Last Updated</span><strong>{{ profile.updated_at|date:"M d, Y H:i" }}</strong></div>
+    </div>
+    <div style="margin-top:14px;">
+      <span class="muted" style="display:block;margin-bottom:4px;">Bio / Focus Area</span>
+      <p style="color:var(--text-secondary);">{{ profile.bio|default:"No bio added yet. Click Edit Profile to add a bio or update your profile picture." }}</p>
+    </div>
+  </article>
+
+  <article class="card">
+    <div class="card-header">
+      <div>
+        <h2>Recent Retention Activity</h2>
+        <p class="card-desc">Offers logged under your account</p>
+      </div>
+    </div>
+    {% if user_logs %}
+      <table class="data-table">
+        <thead><tr><th>Customer</th><th>Offer</th><th>Risk</th><th>Date</th></tr></thead>
+        <tbody>
+          {% for log in user_logs %}
+          <tr>
+            <td><strong>{{ log.customer_id }}</strong></td>
+            <td><span class="action-code">{{ log.offer_code }}</span></td>
+            <td>{{ log.churn_probability|floatformat:1 }}%</td>
+            <td class="muted">{{ log.created_at|date:"M d" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="muted">No retention actions logged yet. Visit the Business Manager workspace or ML Dashboard to trigger retention offers.</p>
+    {% endif %}
+  </article>
+</div>
+{% endblock %}

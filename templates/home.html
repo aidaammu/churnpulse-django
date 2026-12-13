@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Home — ChurnPulse AI{% endblock %}
+
+{% block content %}
+<div class="card profile-header-card" style="margin-bottom:20px;">
+  <div class="profile-identity">
+    {% include "partials/avatar.html" with profile=user_profile size_class="avatar-lg" %}
+    <div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <h1 style="font-size:22px;">Welcome, {{ user_profile.display_name }}</h1>
+        <span class="role-badge {{ user_profile.role_badge_class }}">{{ user_profile.get_role_display }}</span>
+      </div>
+      <p class="subtitle">{{ user_profile.department|default:"Customer Retention" }} · {{ request.user.email|default:request.user.username }}</p>
+    </div>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;">
+    <a href="{% url role_route %}" class="btn btn-primary">Open {{ user_profile.get_role_display }} Workspace</a>
+    <a href="{% url 'dashboard' %}" class="btn btn-secondary">Launch ML Dashboard</a>
+    <a href="{% url 'edit_profile' %}" class="btn btn-secondary">Edit Profile / Photo</a>
+  </div>
+</div>
+
+<div class="kpi-grid" style="margin-bottom:20px;">
+  <div class="kpi-card" style="--kpi-accent:#38bdf8">
+    <div class="kpi-label">Total Customers</div>
+    <div class="kpi-value">{{ kpis.total_customers }}</div>
+    <div class="kpi-meta">Telco Customer Churn dataset</div>
+  </div>
+  <div class="kpi-card" style="--kpi-accent:#f43f5e">
+    <div class="kpi-label">High-Risk Flagged</div>
+    <div class="kpi-value">{{ kpis.high_risk_count }}</div>
+    <div class="kpi-meta">At &ge; {{ kpis.threshold_percent }}% churn threshold</div>
+  </div>
+  <div class="kpi-card" style="--kpi-accent:#10b981">
+    <div class="kpi-label">Model Accuracy</div>
+    <div class="kpi-value">{{ kpis.model_accuracy }}%</div>
+    <div class="kpi-meta">ROC-AUC {{ model_metrics.roc_auc }}%</div>
+  </div>
+  <div class="kpi-card" style="--kpi-accent:#f59e0b">
+    <div class="kpi-label">Monthly Revenue at Risk</div>
+    <div class="kpi-value">${{ kpis.monthly_revenue_at_risk|floatformat:0 }}</div>
+    <div class="kpi-meta">Avg charge ${{ kpis.avg_monthly_charge }}</div>
+  </div>
+</div>
+
+<div class="role-cards-grid" style="margin-top:0;margin-bottom:20px;">
+  <div class="role-card">
+    <span class="role-badge role-admin" style="align-self:flex-start;">Admin Portal</span>
+    <h3>User &amp; Model Governance</h3>
+    <p class="muted">Manage user roles, activate/deactivate accounts, and retrain or tune the Random Forest model.</p>
+    <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary btn-sm" style="margin-top:auto;">Go to Admin View</a>
+  </div>
+  <div class="role-card">
+    <span class="role-badge role-manager" style="align-self:flex-start;">Business Manager Portal</span>
+    <h3>Retention Strategy &amp; Action Queue</h3>
+    <p class="muted">Review high-risk customers, log retention offers, simulate discounts, and export CSV reports.</p>
+    <a href="{% url 'manager_dashboard' %}" class="btn btn-secondary btn-sm" style="margin-top:auto;">Go to Manager View</a>
+  </div>
+  <div class="role-card">
+    <span class="role-badge role-analyst" style="align-self:flex-start;">Data Analyst Portal</span>
+    <h3>Pipeline Diagnostics &amp; Batch Scoring</h3>
+    <p class="muted">Audit median imputation, 16 LabelEncoders, Confusion Matrix, and score batch CSV uploads.</p>
+    <a href="{% url 'analyst_dashboard' %}" class="btn btn-secondary btn-sm" style="margin-top:auto;">Go to Analyst View</a>
+  </div>
+</div>
+
+<div class="grid-two-equal">
+  <article class="card">
+    <div class="card-header">
+      <div>
+        <h2>High-Risk Customers (&ge; 70% Churn Risk)</h2>
+        <p class="card-desc">Top accounts queued for automated retention offers</p>
+      </div>
+      <a href="{% url 'dashboard' %}" class="link-btn">Inspect All &rarr;</a>
+    </div>
+    <table class="data-table">
+      <thead><tr><th>Customer ID</th><th>Contract</th><th>Risk</th><th>Recommended Offer</th></tr></thead>
+      <tbody>
+        {% for c in high_risk_sample %}
+        <tr>
+          <td><strong>{{ c.customerID }}</strong></td>
+          <td>{{ c.Contract }}</td>
+          <td><span class="risk-pill risk-high">{{ c.churn_percent }}%</span></td>
+          <td>{{ c.primary_action }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </article>
+
+  <article class="card">
+    <div class="card-header">
+      <div>
+        <h2>Quick Navigation &amp; Account Security</h2>
+        <p class="card-desc">All connected pages in your ChurnPulse AI workspace</p>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;">
+      <a href="{% url 'profile' %}" class="btn btn-secondary">View My Profile</a>
+      <a href="{% url 'edit_profile' %}" class="btn btn-secondary">Edit Profile &amp; Photo</a>
+      <a href="{% url 'change_password' %}" class="btn btn-secondary">Change Password</a>
+      <a href="{% url 'api_export_retention_report' %}?threshold=70" class="btn btn-secondary">Export Retention CSV</a>
+    </div>
+
+    {% if recent_logs %}
+      <h3 style="font-size:13.5px;margin:16px 0 8px;">Recent Retention Actions Logged</h3>
+      <table class="data-table">
+        <thead><tr><th>Customer</th><th>Offer</th><th>By</th></tr></thead>
+        <tbody>
+          {% for log in recent_logs %}
+          <tr>
+            <td><strong>{{ log.customer_id }}</strong></td>
+            <td><span class="action-code">{{ log.offer_code }}</span></td>
+            <td class="muted">{{ log.created_by.username|default:"system" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% endif %}
+  </article>
+</div>
+{% endblock %}

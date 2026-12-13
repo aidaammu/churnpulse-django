@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}ChurnPulse AI — Next-Gen Predictive Customer Attrition Platform{% endblock %}
+
+{% block content %}
+<section class="hero-section">
+  <div>
+    <div class="hero-eyebrow">Random Forest Classifier · Telco Customer Churn Intelligence</div>
+    <h1 class="hero-title">Predict Customer Attrition Before Revenue Walks Out the Door.</h1>
+    <p class="hero-desc">
+      ChurnPulse AI transforms raw subscription records into proactive retention decisions through automated data cleaning,
+      16-feature label encoding, local Feature Impact explanations, interactive What-If simulations, and an Automated Action Engine.
+    </p>
+    <div class="hero-actions">
+      {% if request.user.is_authenticated %}
+        <a href="{% url 'home' %}" class="btn btn-primary">Go to Home Hub</a>
+        <a href="{% url 'dashboard' %}" class="btn btn-secondary">Open ML Dashboard</a>
+      {% else %}
+        <a href="{% url 'login' %}" class="btn btn-primary">Sign In to Platform</a>
+        <a href="{% url 'register' %}" class="btn btn-secondary">Create Account</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2>Live Dataset &amp; Model Snapshot</h2>
+        <p class="card-desc">Evaluated on 80/20 stratified Telco split</p>
+      </div>
+      <span class="badge badge-info">Random Forest</span>
+    </div>
+    <div class="kpi-grid" style="grid-template-columns:repeat(2,1fr);">
+      <div class="kpi-card" style="--kpi-accent:#38bdf8">
+        <div class="kpi-label">Customers</div>
+        <div class="kpi-value">{{ kpis.total_customers }}</div>
+      </div>
+      <div class="kpi-card" style="--kpi-accent:#f43f5e">
+        <div class="kpi-label">Churn Rate</div>
+        <div class="kpi-value">{{ kpis.overall_churn_rate }}%</div>
+      </div>
+      <div class="kpi-card" style="--kpi-accent:#10b981">
+        <div class="kpi-label">Accuracy</div>
+        <div class="kpi-value">{{ kpis.model_accuracy }}%</div>
+      </div>
+      <div class="kpi-card" style="--kpi-accent:#f59e0b">
+        <div class="kpi-label">ROC-AUC</div>
+        <div class="kpi-value">{{ model_metrics.roc_auc }}%</div>
+      </div>
+    </div>
+    <div class="mini-table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Contract</th><th>Churn Rate</th><th>Risk Label</th></tr></thead>
+        <tbody>
+          {% for c in contract_breakdown %}
+          <tr>
+            <td><strong>{{ c.contract }}</strong></td>
+            <td>{{ c.churn_rate }}%</td>
+            <td><span class="risk-pill {% if c.risk_label == 'High' %}risk-high{% elif c.risk_label == 'Low' %}risk-medium{% else %}risk-low{% endif %}">{{ c.risk_label }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section style="margin-top:16px;">
+  <div class="card-header">
+    <div>
+      <h2>Role-Tailored Workspaces for Your Entire Retention Team</h2>
+      <p class="card-desc">Three dedicated user roles connected to one real-time machine learning engine</p>
+    </div>
+  </div>
+
+  <div class="role-cards-grid">
+    <article class="role-card">
+      <span class="role-badge role-admin" style="align-self:flex-start;">Admin</span>
+      <h3>Platform &amp; Model Governance</h3>
+      <ul>
+        <li>Manage user accounts &amp; assign Admin, Business Manager, or Data Analyst roles</li>
+        <li>Trigger Random Forest retraining &amp; GridSearchCV tuning</li>
+        <li>Audit cleaning pipeline &amp; full system health</li>
+      </ul>
+      <a href="{% if request.user.is_authenticated %}{% url 'admin_dashboard' %}{% else %}{% url 'login' %}{% endif %}" class="btn btn-secondary btn-sm" style="margin-top:auto;">Open Admin Workspace</a>
+    </article>
+
+    <article class="role-card">
+      <span class="role-badge role-manager" style="align-self:flex-start;">Business Manager</span>
+      <h3>Proactive Retention &amp; ROI</h3>
+      <ul>
+        <li>Monitor monthly revenue at risk &amp; contract attrition tiers</li>
+        <li>Trigger automated retention offers (10% Fibre Discount, 1-Year Lock-In)</li>
+        <li>Run What-If simulations &amp; export CSV action reports</li>
+      </ul>
+      <a href="{% if request.user.is_authenticated %}{% url 'manager_dashboard' %}{% else %}{% url 'login' %}{% endif %}" class="btn btn-secondary btn-sm" style="margin-top:auto;">Open Manager Workspace</a>
+    </article>
+
+    <article class="role-card">
+      <span class="role-badge role-analyst" style="align-self:flex-start;">Data Analyst</span>
+      <h3>ML Pipeline &amp; Diagnostics</h3>
+      <ul>
+        <li>Inspect TotalCharges coercion, median imputation &amp; StandardScaler</li>
+        <li>Evaluate Confusion Matrix, Precision, Recall, F1 &amp; 16 LabelEncoders</li>
+        <li>Execute Batch CSV scoring &amp; REST API testing</li>
+      </ul>
+      <a href="{% if request.user.is_authenticated %}{% url 'analyst_dashboard' %}{% else %}{% url 'login' %}{% endif %}" class="btn btn-secondary btn-sm" style="margin-top:auto;">Open Analyst Workspace</a>
+    </article>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}Edit Profile — ChurnPulse AI{% endblock %}
+
+{% block content %}
+<div class="auth-wrap-wide">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2>Edit Profile &amp; Choose Profile Picture</h2>
+        <p class="card-desc">Update your profile details, role workspace, or upload/select your avatar</p>
+      </div>
+      <a href="{% url 'profile' %}" class="btn btn-secondary btn-sm">&larr; Back to Profile</a>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="form-grid">
+      {% csrf_token %}
+
+      <!-- Profile Picture Selector -->
+      <div class="avatar-picker-box">
+        <label style="display:block;font-size:12.5px;font-weight:600;color:var(--text-secondary);margin-bottom:10px;">
+          Profile Picture Settings
+        </label>
+        <div class="avatar-preview-row">
+          <span id="edit-avatar-preview" class="avatar avatar-lg {% if not profile.profile_pic %}preset-{{ profile.avatar_preset }}{% endif %}">
+            {% if profile.profile_pic %}
+              <img src="{{ profile.profile_pic.url }}" alt="{{ profile.display_name }}" />
+            {% else %}
+              {{ profile.initials }}
+            {% endif %}
+          </span>
+          <div style="flex:1;display:flex;flex-direction:column;gap:8px;">
+            <div class="form-group">
+              <label for="id_profile_pic">Upload Profile Picture (PNG, JPG, WebP)</label>
+              <input type="file" name="profile_pic" id="id_profile_pic" accept="image/*" />
+              <div class="field-errors">{{ form.profile_pic.errors }}</div>
+            </div>
+            {% if profile.profile_pic %}
+              <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-secondary);cursor:pointer;">
+                <input type="checkbox" name="clear_profile_pic" id="id_clear_profile_pic" style="width:auto;" />
+                Remove uploaded photo and use selected avatar preset instead
+              </label>
+            {% endif %}
+          </div>
+        </div>
+
+        <span class="muted" style="display:block;margin-bottom:6px;">Or choose a built-in avatar style:</span>
+        <div class="preset-grid">
+          {% for val, label in avatar_presets %}
+            <label class="preset-option">
+              <input type="radio" name="avatar_preset" value="{{ val }}" {% if profile.avatar_preset == val %}checked{% endif %} />
+              <span class="avatar avatar-sm preset-{{ val }}" style="width:22px;height:22px;font-size:9px;">{{ profile.initials }}</span>
+              <span>{{ label }}</span>
+            </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label for="id_first_name">First Name</label>
+          {{ form.first_name }}
+          <div class="field-errors">{{ form.first_name.errors }}</div>
+        </div>
+        <div class="form-group">
+          <label for="id_last_name">Last Name</label>
+          {{ form.last_name }}
+          <div class="field-errors">{{ form.last_name.errors }}</div>
+        </div>
+      </div>
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label for="id_email">Email</label>
+          {{ form.email }}
+          <div class="field-errors">{{ form.email.errors }}</div>
+        </div>
+        <div class="form-group">
+          <label for="id_role">Project Role</label>
+          {{ form.role }}
+          <div class="field-errors">{{ form.role.errors }}</div>
+        </div>
+      </div>
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label for="id_department">Department</label>
+          {{ form.department }}
+        </div>
+        <div class="form-group">
+          <label for="id_phone">Phone</label>
+          {{ form.phone }}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="id_bio">Bio</label>
+        {{ form.bio }}
+      </div>
+
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <a href="{% url 'profile' %}" class="btn btn-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary">Save Profile Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  const preview = document.getElementById("edit-avatar-preview");
+  const picInput = document.getElementById("id_profile_pic");
+  const clearBox = document.getElementById("id_clear_profile_pic");
+  const initials = "{{ profile.initials|escapejs }}";
+
+  document.querySelectorAll('input[name="avatar_preset"]').forEach((radio) => {
+    radio.addEventListener("change", () => {
+      if (!picInput.files.length && (!clearBox || clearBox.checked || !preview.querySelector("img"))) {
+        preview.className = `avatar avatar-lg preset-${radio.value}`;
+        preview.textContent = initials;
+      }
+    });
+  });
+
+  if (clearBox) {
+    clearBox.addEventListener("change", () => {
+      if (clearBox.checked) {
+        const checked = document.querySelector('input[name="avatar_preset"]:checked');
+        const preset = checked ? checked.value : "pulse-cyan";
+        preview.className = `avatar avatar-lg preset-${preset}`;
+        preview.textContent = initials;
+      }
+    });
+  }
+
+  picInput.addEventListener("change", () => {
+    const file = picInput.files[0];
+    if (!file) return;
+    if (clearBox) clearBox.checked = false;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      preview.className = "avatar avatar-lg";
+      preview.innerHTML = `<img src="${e.target.result}" alt="Preview" />`;
+    };
+    reader.readAsDataURL(file);
+  });
+</script>
+{% endblock %}
